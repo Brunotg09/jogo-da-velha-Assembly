@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Montar Assembly RISC-V (RARS)",
+      "type": "process",
+      "command": "mingw32-make",
+      "args": ["assemble"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Executar no RARS (terminal)",
+      "type": "process",
+      "command": "mingw32-make",
+      "args": ["run"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Abrir no RARS (interface grafica)",
+      "type": "process",
+      "command": "mingw32-make",
+      "args": ["run-gui"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

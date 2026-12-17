@@ -1,0 +1,18 @@
+# RARS simulator downloaded separately
+/rars1_6.jar
+/Makefile
+
+# Python test/cache files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Keep project tasks; ignore personal VS Code settings
+.vscode/*
+!.vscode/tasks.json
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+
