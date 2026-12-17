@@ -1,7 +1,7 @@
 # 🎮 Jogo da Velha em Assembly RISC-V (RV32IM)
 
 > Projeto da disciplina **Organização e Arquitetura de Computadores** — Universidade Federal de Sergipe (UFS), 2026.2.
-> Jogo da Velha completo, escrito 100% em Assembly RISC-V e executado no simulador **RARS**, com três modos de jogo — incluindo uma CPU **imbatível** baseada no algoritmo **Minimax com poda Alfa-Beta**.
+> Jogo da Velha completo, escrito 100% em Assembly RISC-V e executado no simulador **RARS**, com três modos de jogo — incluindo uma CPU **imbatível** baseada no algoritmo **botIA com poda Alfa-Beta**.
 
 **Repositório:** https://github.com/Brunotg09/jogo-da-velha-Assembly.git
 
@@ -29,7 +29,7 @@
    - [Leitura e validação de entrada](#55-leitura-e-validação-de-entrada)
    - [Detecção de vitória e empate](#56-detecção-de-vitória-e-empate)
    - [CPU fácil](#57-cpu-fácil-modo-2)
-   - [CPU impossível (Minimax + Alfa-Beta)](#58-cpu-impossível-modo-3--minimax--poda-alfa-beta)
+   - [CPU impossível (botIA + Alfa-Beta)](#58-cpu-impossível-modo-3--botIA--poda-alfa-beta)
    - [Convenções de registradores e pilha](#59-convenções-de-registradores-e-pilha)
    - [Ecalls utilizadas](#510-ecalls-do-rars-utilizadas)
 6. [Testes sugeridos](#-testes-sugeridos)
@@ -104,7 +104,7 @@ As casas são numeradas de **1 a 9**, como no teclado numérico:
 |---|---|---|
 | 1 | Humano | Humano |
 | 2 | Humano | CPU (casa livre aleatória) |
-| 3 | Humano | CPU **botIA** (Minimax — nunca perde) |
+| 3 | Humano | CPU **botIA** (botIA — nunca perde) |
 
 > No modo 3, o melhor resultado possível contra a CPU é **empate**.
 
@@ -135,7 +135,7 @@ Criação do ciclo de turno (`loop_turno`): mostrar última jogada → desenhar 
 ### Etapa 6 — CPU fácil
 `ia_facil_jogada` sorteia uma casa com a *ecall* 42 e, se estiver ocupada, **avança circularmente** até achar uma livre. Isso garante uma jogada válida sem precisar repetir o sorteio.
 
-### Etapa 7 — CPU impossível (botIA, baseada em Minimax)
+### Etapa 7 — CPU impossível (botIA, baseada em botIA)
 Passo mais complexo do projeto. Foi implementado de forma **recursiva**, respeitando a convenção de chamadas do RISC-V (salvar `ra` e os registradores `s0–s7` na pilha). Depois de funcionando, foram adicionadas duas otimizações:
 1. **Poda Alfa-Beta** — descarta ramos que não podem mudar o resultado.
 2. **Ordem de jogadas** (`ordem_jogadas`: centro → cantos → laterais) — testar primeiro as melhores casas faz a poda cortar mais.
@@ -154,7 +154,7 @@ Mensagem de "última jogada" (diferenciando humano e computador), tratamento de 
 | `banner`, `msg_*` | `.asciz` | Textos exibidos ao usuário |
 | `sep_linha`, `sep_coluna`, `margem_esq` | `.asciz` | Peças gráficas do tabuleiro |
 | `linhas_vitoria` | `.byte` × 24 | As 8 trincas de índices que formam uma linha vencedora |
-| `ordem_jogadas` | `.byte` × 9 | Ordem de avaliação no Minimax: `4,0,2,6,8,1,3,5,7` |
+| `ordem_jogadas` | `.byte` × 9 | Ordem de avaliação no botIA: `4,0,2,6,8,1,3,5,7` |
 | `inicia_partida` | `.byte` | Quem inicia a **próxima** partida (88 = X, 79 = O) |
 | `modo` | `.byte` | Modo atual: 1, 2 ou 3 |
 | `jogador_atual` | `.byte` | De quem é a vez (88 ou 79) |
@@ -278,10 +278,10 @@ repetir até 9 vezes:
 
 A volta circular garante que sempre se encontre uma casa livre. (O limite superior da ecall 42 no RARS é **exclusivo**, por isso é passado `9` para sortear 0–8.)
 
-### 5.8 CPU impossível (modo 3) — Minimax + poda Alfa-Beta
+### 5.8 CPU impossível (modo 3) — botIA + poda Alfa-Beta
 
 #### A ideia
-O Minimax simula **todas as continuações possíveis** do jogo. Assume que:
+O botIA simula **todas as continuações possíveis** do jogo. Assume que:
 - **O (CPU)** sempre escolhe a jogada que **maximiza** a pontuação;
 - **X (humano)** sempre escolhe a jogada que **minimiza** a pontuação (joga o melhor possível).
 
@@ -329,7 +329,7 @@ devolve melhor
 
 #### Poda Alfa-Beta
 - **alfa** = melhor valor que o maximizador já garantiu; **beta** = melhor valor que o minimizador já garantiu.
-- Quando `alfa ≥ beta`, o jogador adversário jamais permitiria chegar a essa posição, então o restante dos filhos é **ignorado**. O resultado final é idêntico ao do Minimax puro, mas com muito menos nós visitados.
+- Quando `alfa ≥ beta`, o jogador adversário jamais permitiria chegar a essa posição, então o restante dos filhos é **ignorado**. O resultado final é idêntico ao do botIA puro, mas com muito menos nós visitados.
 
 #### Ordem das jogadas
 `ordem_jogadas = 4,0,2,6,8,1,3,5,7` → **centro**, depois **cantos**, depois **laterais**. Casas centrais/cantos geram mais ameaças; avaliá-las primeiro faz as podas acontecerem cedo.
@@ -405,7 +405,7 @@ devolve melhor
 - O modo fácil é puramente aleatório (não bloqueia nem ataca). Poderia existir um modo "médio" que vence/bloqueia quando possível.
 - O placar é perdido ao encerrar o programa (fica só na memória).
 - A "limpeza" de tela apenas rola o conteúdo antigo para cima (o histórico continua no scroll do terminal).
-- Possível extensão: tabuleiro maior (4×4) com Minimax limitado por profundidade.
+- Possível extensão: tabuleiro maior (4×4) com botIA limitado por profundidade.
 
 ---
 
@@ -414,7 +414,7 @@ devolve melhor
 - Patterson & Hennessy — *Computer Organization and Design: RISC-V Edition*
 - [RARS — RISC-V Assembler and Runtime Simulator](https://github.com/TheThirdOne/rars)
 - [Documentação das ecalls do RARS](https://github.com/TheThirdOne/rars/wiki/Environment-Calls)
-- Russell & Norvig — *Artificial Intelligence: A Modern Approach* (Minimax e poda Alfa-Beta)
+- Russell & Norvig — *Artificial Intelligence: A Modern Approach* (botIA e poda Alfa-Beta)
 
 ---
 
